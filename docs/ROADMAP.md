@@ -4,8 +4,8 @@ Milestones begin **Not started**. Update status to In progress, Blocked or Done 
 
 | ID | Milestone | Depends on | Status | Exit gate |
 |---|---|---|---|---|
-| 00 | [Review and approve scope](../prompts/00_PROJECT_PLANNING.md) | none | In progress ? owner review pending | Documented scope, unresolved decisions and milestone order; no application code. |
-| 01 | [Initialize repository](../prompts/01_PROJECT_FOUNDATION.md) | 00 | Not started | App boots; health 200; lint/types/unit/build pass; document Playwright setup. |
+| 00 | [Review and approve scope](../prompts/00_PROJECT_PLANNING.md) | none | Done - owner approved | Documented scope, unresolved decisions and milestone order; no application code. |
+| 01 | [Initialize repository](../prompts/01_PROJECT_FOUNDATION.md) | 00 | Done | App boots; health 200; lint/types/unit/build pass; document Playwright setup. |
 | 02 | [Design system and public shell](../prompts/02_UI_DESIGN.md) | 01 | Not started | 360px and desktop views; keyboard navigation; component tests; fixtures isolated. |
 | 03 | [Database schema and RLS](../prompts/03_DATABASE.md) | 02 | Not started | Clean migration/reset on isolated local DB; deny-by-default tests; no public private fields. |
 | 04 | [Authentication and authorization](../prompts/04_AUTH.md) | 03 | Not started | Cross-role and unauthenticated access denied; role escalation test; auth journey passes. |
@@ -28,3 +28,15 @@ Milestones begin **Not started**. Update status to In progress, Blocked or Done 
 
 ## Milestone 00 evidence ? 2026-12-06
 Reviewed the planning package and recorded findings in [planning report](PROJECT_PLANNING_REPORT.md). Documentation consistency and local-link checks are recorded there. No application code, dependencies, migrations, external resources or deployment were created. Scope and ADRs remain proposed pending product owner review; milestone 01 must not start until milestone 00 is approved and marked Done.
+
+## Environment setup note ? 2026-12-06
+Owner reports `localfix-dev` created; remote settings, connectivity and auth redirects have not been verified. A placeholder environment template and setup guidance were added without application code, dependencies, migrations or remote changes. Milestone 00 remains in progress pending owner review; milestone 01 remains not started.
+
+## Owner review ? 2026-12-06
+The owner referred to the documentation as approved and requested milestone 01. Scope and baseline decisions are approved for foundation; the previously identified detailed product and launch questions remain open until decided.
+
+## Milestone 01 evidence - 2026-12-06
+
+Foundation implemented with Node 26.13.0, npm 12.0.2, Next.js 16.5.0, React 19.3.1 and pinned dependencies in `package-lock.json`. `npm.cmd run lint`, `npm.cmd run type-check`, `npm.cmd run test:unit` (1 test), and `npm.cmd run build` passed. `npm.cmd run start -- --hostname 127.0.0.1` served `/` and `/api/health` with HTTP 200; health returned `{ "status": "ok" }`. `npx.cmd playwright install chromium` succeeded and `npm.cmd run test:e2e` passed 1 Chromium test with a separately started server. Automatic Playwright server cleanup hung on this Windows host; the documented setup uses a separate server. Database integration and RLS tests are not applicable until milestone 03. No deployment, remote DB change or auth integration was performed. No commit was created.
+
+The installed ESLint 9.39.5 is peer-compatible with the Next.js lint plugins but npm reports it unsupported. ESLint 10.16.0 produced invalid peer dependencies; monitor upstream compatibility and update when compatible. npm install reported zero vulnerabilities; this is not a security certification. shadcn configuration and base tokens are present; no components or completed design system are claimed.

@@ -1,6 +1,6 @@
 # Architecture decision records
 
-Status: proposed baseline, adopted only after product owner review in milestone 00. Update with date, context, alternatives, decision, consequences and evidence; supersede rather than silently rewrite.
+Status: baseline approved by the product owner for foundation on 2026-12-06; detailed unresolved decisions listed below remain open. Update with date, context, alternatives, decision, consequences and evidence; supersede rather than silently rewrite.
 
 | ADR | Decision / alternatives | Consequences |
 |---|---|---|

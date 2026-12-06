@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+# Foundation build and test output
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
