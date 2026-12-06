@@ -1,0 +1,2 @@
+"use client";
+export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) { return <main id="main" className="page-section"><div className="container empty-state" role="alert"><span className="eyebrow">SOMETHING WENT WRONG</span><h1>We could not load this page.</h1><p>Please try again. If the problem continues, return to the home page.</p><button className="button button-primary" onClick={reset}>Try again</button></div></main>; }

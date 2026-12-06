@@ -1,6 +1,6 @@
 # UI and UX specification
 
-Brand: LocalFix — Find local experts. Get problems fixed. Proposed visual direction: light neutral surfaces, deep teal primary, amber warning, red destructive; verify contrast rather than assume palette accessible. Use system font or properly licensed font, 8px spacing rhythm, visible focus, semantic controls, minimum 44px touch targets where practical. Mobile-first, desktop dashboard navigation, no horizontal overflow at 360px.
+Brand: LocalFix — Find local experts. Get problems fixed. Proposed visual direction: light neutral surfaces, emerald green primary, amber warning, red destructive; verify contrast rather than assume palette accessible. Use system font or properly licensed font, 8px spacing rhythm, visible focus, semantic controls, minimum 44px touch targets where practical. Mobile-first, desktop dashboard navigation, no horizontal overflow at 360px.
 
 ## Routes and screens
 | Route | Screen / behavior |
@@ -24,3 +24,11 @@ Every data screen supports loading, empty, error, retry and unauthorized states.
 
 ## Accessibility / usability checks
 Keyboard-only navigation; form labels and error associations; focus restoration after dialog; semantic heading hierarchy; status not color-only; 200% zoom; reduced motion; screen-reader smoke test; mobile 360/390, tablet 768 and desktop 1440. Pilot usability: customer can find provider and request quote; provider can submit quote; customer can compare and accept without explanation. Record task failures and revise before launch.
+
+## Milestone 02 implementation - 2026-12-06
+
+The owner-selected emerald primary refines the earlier proposed teal direction. System fonts, neutral surfaces, a CSS illustration, restrained borders and reusable shadcn-style button variants form the current visual foundation; light and dark modes follow the system initially and allow a saved manual choice. No external images or new dependencies were added.
+
+Implemented routes: `/`, `/services`, `/providers/example-electrician`, `/providers/example-plumber`, `/customer`, `/provider`, `/admin`, `/sign-in`, and `/sign-up`, plus not-found, loading and error UI. The catalog and profiles use isolated fictional data in `src/lib/demo-data.ts`; the directory filters examples locally and is not live search. Dashboard screens are public, explicitly labelled UI previews containing no private data; they do not enforce access controls. Sign-in and sign-up inputs are disabled previews. Authentication, authorization, real data, recovery, and the other planned routes in the specification remain later milestone work. These preview dashboards must not be connected to private data until server-side authorization is implemented.
+
+The navigation supports a keyboard-operable mobile menu and skip link; the UI includes visible focus, labels, reduced-motion support, empty state and theme toggle. Chromium checks covered 360, 768 and 1440px, route status, overflow, browser errors on valid routes, search and keyboard/theme interactions. Screenshots at 360 and 1440px were visually inspected. Representative foreground/background contrast ratios were calculated above 4.5:1 in both themes; this is not an exhaustive WCAG audit. Screen-reader testing, 200% zoom review, other browsers and full contrast/accessibility audit remain open for hardening.

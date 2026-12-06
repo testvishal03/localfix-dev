@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("home and health are reachable", async ({ page, request }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "LocalFix" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Good people/ })).toBeVisible();
   const health = await request.get("/api/health");
   expect(health.status()).toBe(200);
   expect(await health.json()).toEqual({ status: "ok" });

@@ -1,0 +1,2 @@
+import { SearchPreview } from "@/components/search-preview";
+export default function Services() { return <main id="main" className="page-section"><div className="container"><div className="page-intro"><span className="eyebrow">THE SERVICE DIRECTORY</span><h1>Find the right kind of help.</h1><p>Explore the experience with fictional examples. Search results are not live providers.</p></div><SearchPreview/></div></main>; }
