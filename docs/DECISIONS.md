@@ -1,0 +1,20 @@
+# Architecture decision records
+
+Status: proposed baseline, adopted only after product owner review in milestone 00. Update with date, context, alternatives, decision, consequences and evidence; supersede rather than silently rewrite.
+
+| ADR | Decision / alternatives | Consequences |
+|---|---|---|
+| 001 | Modular monolith over microservices | Easier local dev and transactions; enforce module boundaries |
+| 002 | Next.js/TypeScript over separate Java API + SPA | One deployment, shared types; Java backend remains possible later if justified |
+| 003 | Supabase PostgreSQL/Auth over custom auth or document DB | Relational constraints and RLS; verify SSR/auth and policies carefully |
+| 004 | Locality/pincode search before paid maps | Lower spend, less precise discovery; validate user needs |
+| 005 | Invite-and-quote workflow over fixed-price catalog | Transparent comparison; supply responsiveness is a risk |
+| 006 | Offline settlement before integrated payments | Avoid premature payment complexity; no verified payment claim |
+| 007 | Three MVP roles; business teams later | Reduced authorization scope; later tenant design required |
+| 008 | Human verification metadata, no document uploads | Lower privacy risk; operational review capacity needed |
+| 009 | INR minor units, UTC storage, immutable quote snapshot | Correct arithmetic/time handling, explicit amendments later |
+| 010 | CI, isolated staging and approved releases | More setup, safer rollouts; validate cost and restore capabilities |
+| 011 | Transactional acceptance and RLS defense in depth | Strong consistency, SQL integration tests required |
+| 012 | English first, localization-ready | Faster pilot; validate Marathi/Hindi demand before expansion |
+
+Revisit when pilot evidence, legal review, measured load or cost changes justify it. Unresolved: commercial model, provider verification criteria, exact service areas, legal retention, production vendor plan and payment eligibility.

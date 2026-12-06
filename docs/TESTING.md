@@ -1,0 +1,29 @@
+# Testing strategy
+
+## Layers
+Vitest unit: validators, paise math, expiry, role/state rules, redaction. Integration: real isolated PostgreSQL/Supabase migrations, RLS, transactions, route handlers, idempotency. Playwright: complete browser journeys with synthetic users. Mock external adapters only at boundaries; never substitute mocks for database RLS evidence. Test local and staging separately; no production destructive tests.
+
+## Critical matrix
+| Test | Expected |
+|---|---|
+| Customer A reads customer B request/address | denied / no leak |
+| Provider A reads provider B quote | denied, including when both are invited to the same request |
+| Invited provider reads request before confirmation | redacted locality, no exact address |
+| Suspended provider submits quote | rejected |
+| Client sends admin role or arbitrary price | rejected/ignored with server-authoritative result |
+| Expired/withdrawn quote acceptance | conflict |
+| Two simultaneous accept calls with different quotes | exactly one booking; no partial writes |
+| Retry acceptance same key/payload | same booking response |
+| Same key different payload | conflict |
+| Invalid booking transition / wrong actor | denied; no history change |
+| Assigned provider reads address before confirmation or after cancellation | denied; allowed after confirmation and for completed bookings |
+| Acceptance races with withdrawal, cancellation, expiry or suspension | no invalid booking or partial writes |
+| Review before completion / duplicate review | rejected |
+| Notifications/tickets cross-user access | denied |
+| Admin verification action | state + audit record |
+| Full customer/provider journey | request → quote → booking → completion → review |
+| Mobile / keyboard / validation | no blocking accessibility issue |
+| Migration on clean DB / backup restore | reproducible; evidence logged |
+
+## CI and evidence
+Foundation defines `npm run lint`, `npm run type-check`, `npm run test:unit`, `npm run test:integration`, `npm run test:e2e`, `npm run build` (integration/e2e require documented environment). `npm ci` with lockfile; CI blocks merge on required checks. Add DB migration/RLS jobs once DB exists. Store test artifacts without secrets. Run relevant tests each milestone and full suite at release. Report exact command, pass/fail counts, environment and skipped reasons. No invented coverage or screenshots. Proposed coverage target 80% of domain logic, prioritize risk over percentage. Manual UAT: pilot roles, cancellations, dispute process, accessibility and support. Defect severity: critical security/data loss blocks, high core workflow blocks, medium/low triage with owner.

@@ -1,0 +1,25 @@
+# Security and privacy
+
+## Threat model and controls
+| Threat | Control / verification |
+|---|---|
+| IDOR / cross-user exposure | Server ownership and RLS; test two users each role and guessed IDs |
+| Role escalation | Controlled role assignment; reject client admin claims; admin MFA before launch |
+| Quote/price tampering | Server totals, immutable snapshot, transaction, unique constraints |
+| Concurrent acceptance | Row locks, state checks, idempotency, race tests |
+| Credential leakage | .gitignore, placeholders, server-only secrets, secret scan, rotation process |
+| XSS/injection | Escaped rendering, parameterized queries, validate text, CSP baseline, no arbitrary HTML |
+| CSRF/session abuse | Supported SSR cookie settings, origin checks for mutations, session validation, logout |
+| Spam/abuse | Rate limits by actor/IP as appropriate, request caps, report/moderation process |
+| PII leakage | Minimize fields, private address, redacted logs, access control, retention review |
+| Supply chain | Lockfile, dependency review/audit, CI, least privilege tokens |
+| Fraud/impersonation | Human provider review, suspension, audit trail, no misleading trust claims |
+
+## Privacy and operations
+Collect only necessary contact, locality, address and service information. Do not collect identity documents in MVP. Provide clear purpose notice and support for access/correction/deletion requests. Define retention per data class before pilot; proposed baseline: close inactive drafts after 90 days, operational logs 30 days, retain booking/dispute records only as needed for applicable obligations; obtain legal review before adopting policy. Deletion/anonymization preserves required financial/audit records under restricted access. No advertising trackers by default. Use synthetic data in dev/staging. Review applicable Indian privacy, consumer, tax and marketplace obligations with qualified counsel; this is not a compliance certification.
+
+## Incident response
+Owner triages severity, restricts access/rotates keys, preserves redacted evidence, assesses affected data, patches and tests, restores if needed, documents timeline and communications. Escalate to appropriate legal/security owner for notification obligations. Never hide incidents. Admin actions require reason and immutable audit metadata. Test backup restore, permission matrix and secret scanning before pilot. No unresolved critical/high security findings at release without formal remediation (critical/high block launch).
+
+## Future payments
+Provider-hosted checkout; no card data; server amount from booking snapshot; verify signatures on raw webhook body, deduplicate event IDs, reconcile amount/currency/order and status; distinguish paid/refunded/failed; sandbox only until merchant/legal/support readiness approved.
