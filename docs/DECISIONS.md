@@ -22,3 +22,7 @@ Revisit when pilot evidence, legal review, measured load or cost changes justify
 ## ADR 013 — Authenticated profile provisioning (2026-12-07)
 
 After email confirmation, a user chooses customer or provider during onboarding. A database-controlled, idempotent function derives the user from `auth.uid()`, checks confirmation and permits only those two roles. It creates one profile and refuses a conflicting later role selection. An alternative of trusting signup metadata was rejected because users control that metadata. Admin promotion requires a separately controlled operator procedure; this milestone provides no public promotion path. Provider onboarding does not approve or verify a provider. Concurrent competing choices are resolved by the unique profile key; role changes require a separately designed process.
+
+## ADR 014 — Manual provider review (2026-12-07)
+
+Provider review uses submitted, needs-correction, approved, rejected and suspended states with a locked expected-state transition and an audit entry in the same transaction. Rejected and correction-requested applications may be edited and resubmitted. Suspension also suspends the provider account. Review reasons are private feedback, never included in public cards. No identity documents or uploads are collected in this milestone. Approved profiles are not editable through this workflow until a separate safe re-review process is designed; operator-controlled reinstatement also remains unspecified.

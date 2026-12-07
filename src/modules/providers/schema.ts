@@ -1,0 +1,6 @@
+import { z } from "zod";
+export const providerDraftSchema = z.object({ bio: z.string().trim().min(1).max(2000), experience: z.coerce.number().int().min(0).max(80), availability: z.string().trim().min(1).max(500), services: z.array(z.object({ serviceId: z.uuid(), priceMinor: z.number().int().min(0).max(100000000) }).strict()).min(1).max(30), areas: z.array(z.object({ pincode: z.string().regex(/^\d{6}$/), locality: z.string().trim().min(1).max(100) }).strict()).min(1).max(30) }).strict();
+export const decisionSchema = z.object({ providerId: z.uuid(), expectedStatus: z.enum(["submitted", "approved"]), decision: z.enum(["approved", "rejected", "needs_correction", "suspended"]), reason: z.string().trim().min(1).max(1000) }).strict().refine(value => value.expectedStatus === "submitted" ? value.decision !== "suspended" : value.decision === "suspended");
+export type ProviderDraft = z.infer<typeof providerDraftSchema>;
+export type ProviderDetails = ProviderDraft & { id: string; status: string; feedback: string | null };
+export type QueueItem = { id: string; name: string; status: string; bio: string; experience: number; availability: string; services: { name: string; priceMinor: number }[]; areas: { pincode: string; locality: string }[] };
