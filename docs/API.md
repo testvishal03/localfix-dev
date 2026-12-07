@@ -1,12 +1,12 @@
 # API contract baseline
 
-Base `/api/v1` except `/api/health`. JSON, authenticated Supabase session for private endpoints; server validates identity and role; mutations validate origin/CSRF protections appropriate to session transport. Zod schemas shared with UI where safe. No privileged data in responses. Pagination `limit` 1–50 (default 20), opaque cursor, stable ordering. ISO 8601 timestamps, INR integer minor units. Contract changes update this document and tests.
+Base `/api/v1` except `/api/health`. JSON, authenticated Supabase session for private endpoints; server validates identity and role; mutations validate origin/CSRF protections appropriate to session transport. Zod schemas shared with UI where safe. No privileged data in responses. Planned list contracts use `limit` 1–50 (default 20); the implemented discovery endpoint uses a fixed 12-item page and an opaque cursor. ISO 8601 timestamps, INR integer minor units. Contract changes update this document and tests.
 
 | Method/path | Actor | Input / outcome |
 |---|---|---|
 | GET /api/health | public | minimal 200 health, no secrets |
 | GET /categories | public | active catalog |
-| GET /providers | public | serviceId,pincode,cursor,limit → approved public cards |
+| GET /providers | public | filters and fixed-size cursor pages of approved public cards; see discovery contract below |
 | GET /providers/:id | public | public profile only |
 | GET/PATCH /me | authenticated | own profile; allowlisted editable fields |
 | POST /provider/profile | provider | draft profile / service areas |
@@ -48,3 +48,9 @@ Registration, sign-in, recovery, password update and onboarding use validated se
 ## Provider review (Milestone 05)
 
 Provider draft save and submission use authenticated server actions and narrowly scoped RPCs. `GET /api/v1/admin/providers` returns review records only to an active administrator. `POST /api/v1/admin/providers` accepts `{ providerId, expectedStatus, decision, reason }`, enforces the configured Origin, bounds the request to 4096 bytes and invokes a row-locked decision RPC. Allowed submitted decisions are approved, rejected and needs_correction; approved can transition to suspended. A stale or invalid database transition returns 409. These responses are non-cacheable. Provider-facing feedback is private; public cards exclude review reasons and application details.
+
+## Public discovery (Milestone 06)
+
+`GET /api/v1/providers` accepts `q` (up to 100 characters), category and service slugs (up to 80), `locality` (up to 100), six-digit `pincode`, integer `min` and `max` in paise (0–100000000), `sort` (`name` or `price`) and an opaque `cursor`. Unknown, repeated or malformed parameters return 400. The response contains at most 12 providers and `meta.nextCursor` when another page exists. Results sort ascending by name or matching indicative price, then provider UUID. Price and category/service filters must match the same active service offering; locality and PIN filters must match the same service area. `GET /api/v1/providers/:id` returns the public profile or 404, with no verification feedback, contact details, exact address, account fields or audit data. Both APIs send `Cache-Control: private, no-store, max-age=0`. The directory UI uses rupees with up to two decimal places in its URL, converting to integer paise before querying; API values are always paise. Pagination is keyset-based, not a snapshot: changing eligibility or sort keys between requests can change subsequent pages.
+
+The API's database query re-evaluates eligibility on every request. The HTML pages use dynamic rendering and uncached Supabase fetches; on a fresh request following a committed suspension, that profile is absent. A browser can retain data already delivered or displayed before suspension, which cannot be recalled; navigating or reloading makes a fresh request. Next.js may stream the not-found HTML after headers have been sent, giving an HTML status of 200 while showing the not-found page. The detail API returns 404 for the same inaccessible ID.

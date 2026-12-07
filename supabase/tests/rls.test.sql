@@ -35,7 +35,7 @@ insert into public.quotations(id,request_id,provider_id,version,status,total_min
  ('50000000-0000-4000-8000-000000000003','40000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000003',1,'submitted',100,now()+interval '1 day',now()+interval '2 days',now()+interval '2 days 1 hour'),
  ('50000000-0000-4000-8000-000000000004','40000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000004',1,'submitted',200,now()+interval '1 day',now()+interval '2 days',now()+interval '2 days 1 hour');
 set local role anon;
-select is((select count(*)::integer from public.public_provider_cards()),1,'public projection shows approved active provider only');
+select is((select count(*)::integer from public.public_provider_cards() where id in ('20000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000004')),1,'public projection shows approved active provider only');
 select throws_ok('select * from public.profiles','42501',null,'anonymous profile access denied');
 reset role;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);

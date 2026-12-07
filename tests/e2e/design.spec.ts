@@ -6,7 +6,7 @@ for (const width of [360, 768, 1440]) {
     const errors: string[] = [];
     page.on("pageerror", error => errors.push(error.message));
     page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
-    for (const route of ["/", "/services", "/providers/example-electrician", "/customer", "/provider", "/admin", "/sign-in", "/sign-up"] ) {
+    for (const route of ["/", "/services", "/customer", "/provider", "/admin", "/sign-in", "/sign-up"] ) {
       const response = await page.goto(route);
       expect(response?.status(), route).toBe(200);
       await expect(page.locator('main[aria-busy="true"]')).toHaveCount(0);
@@ -20,16 +20,16 @@ for (const width of [360, 768, 1440]) {
   });
 }
 
-test("filters fictional profiles and clears empty state", async ({ page }) => {
+test("filters public profiles and clears empty state", async ({ page }) => {
   await page.goto("/services");
-  await page.getByLabel("Search examples").fill("no-such-example");
-  await expect(page.getByRole("heading", { name: "No examples match" })).toBeVisible();
-  await page.getByRole("button", { name: "Clear filters" }).click();
-  await expect(page.getByText("2 example profiles shown")).toBeVisible();
-  await page.getByLabel("Service", { exact: true }).selectOption({ label: "Plumbing" });
-  await expect(page.getByText("1 example profile shown")).toBeVisible();
-  await page.getByRole("link", { name: "View Example plumber example profile" }).click();
-  await expect(page.getByText("Fictional example - Not a real provider")).toBeVisible();
+  await page.getByLabel("Keyword").fill("no-such-synthetic-discovery-zzzz");
+  await page.getByRole("button", { name: "Search" }).click();
+  await expect(page.getByRole("heading", { name: "No professionals match" })).toBeVisible();
+  await page.getByRole("link", { name: "Clear filters" }).click();
+  await expect(page.getByLabel("Keyword")).toHaveValue("");
+  await page.getByLabel("Service", { exact: true }).selectOption({ label: "Plumbing repair" });
+  await page.getByRole("button", { name: "Search" }).click();
+  await expect(page).toHaveURL(/service=plumbing-repair/);
 });
 
 test("keyboard navigation, mobile menu and theme control work", async ({ page }) => {

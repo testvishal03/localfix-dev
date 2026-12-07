@@ -26,3 +26,7 @@ After email confirmation, a user chooses customer or provider during onboarding.
 ## ADR 014 — Manual provider review (2026-12-07)
 
 Provider review uses submitted, needs-correction, approved, rejected and suspended states with a locked expected-state transition and an audit entry in the same transaction. Rejected and correction-requested applications may be edited and resubmitted. Suspension also suspends the provider account. Review reasons are private feedback, never included in public cards. No identity documents or uploads are collected in this milestone. Approved profiles are not editable through this workflow until a separate safe re-review process is designed; operator-controlled reinstatement also remains unspecified.
+
+## ADR 015 — Public discovery and visibility (2026-12-07)
+
+Discovery reuses the existing eligibility projection and performs filters and keyset paging in PostgreSQL using the anonymous client. Compared with an in-memory directory or cached public index, this keeps filtering bounded at the API and rechecks eligibility on every fresh request. Sort by name or matching indicative price with UUID as a tiebreaker; pages are not a transactional snapshot. The API uses integer paise and fixed 12-item pages, while the form accepts rupees. Public responses are uncached; previously delivered browser content cannot be recalled. Keyword substring scans and scale remain subject to staging measurement.

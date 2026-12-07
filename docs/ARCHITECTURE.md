@@ -28,5 +28,7 @@ Quote acceptance is a DB transaction using request row lock, valid quote/state c
 ## Search and storage
 Search normalized pincode/locality/category using indexes and pagination; provider public projection excludes contact/private records. Optional PostGIS/geocoding after demand validation. Uploads optional post-MVP; private bucket, signed short-lived URLs, size/MIME checks, ownership policies, no identity documents. Use synthetic seed only locally.
 
+Milestone 06 uses the anonymous publishable-key client and bounded, allowlisted database RPCs built on `public_provider_cards()`. Filtering and deterministic keyset pagination run in PostgreSQL; public pages and APIs use uncached requests, with the visibility guarantee and browser-history limitation specified in the API contract. Keyword and locality substring search may require scans; assess indexes and staging load before scaling.
+
 ## Evolution
 Keep modular monolith until measured bottlenecks justify extraction; introduce outbox worker only for asynchronous external delivery. Future business tenant model requires separate ADR and authorization tests. For payments use sandbox provider adapter and reconcile authoritative webhooks. Document version choices and verification links at foundation.
