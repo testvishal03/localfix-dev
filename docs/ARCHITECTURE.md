@@ -20,6 +20,8 @@ flowchart TD
 ## Identity and access
 Supabase Auth sessions via supported SSR integration; validate identity on server per request. Role stored in controlled profile table, not editable user metadata; admin provisioned by trusted operator. Use user-scoped DB client for normal queries and RLS. Privileged RPC only where necessary, fixed search_path, explicit role/ownership checks and restricted grants. Service role only isolated server jobs/admin operations with explicit authorization, never browser.
 
+Milestone 04 implements separate `@supabase/ssr` browser and server clients and a Next.js proxy for cookie refresh. Sensitive server operations call Auth `getUser()` and read the RLS-protected profile; both role layouts and pages enforce active-account and exact-role checks. Confirmation and recovery callbacks exchange a PKCE code and redirect only to fixed application paths. Profile creation and display-name edits use narrowly granted, identity-checking database functions; ordinary table writes remain denied. No privileged API key is used. See ADR 013 and the deployment checklist for hosted configuration still requiring verification.
+
 ## Consistency and reliability
 Quote acceptance is a DB transaction using request row lock, valid quote/state check, unique booking per request, snapshot and status history. Booking transitions also transactionally enforce expected state and actor. Notifications recorded in same transaction or deduplicated durable outbox if external delivery later. Idempotency for acceptance and retryable mutations. No distributed transaction assumptions. Log request ID, action, latency, error code, no PII.
 

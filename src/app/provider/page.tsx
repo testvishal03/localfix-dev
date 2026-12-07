@@ -1,2 +1,3 @@
 import { PreviewDashboard } from "@/components/preview-dashboard";
-export default function Provider() { return <PreviewDashboard role="provider"/>; }
+import { requireRole } from "@/modules/auth/session";
+export default async function Page() { await requireRole("provider"); return <PreviewDashboard role="provider"/>; }

@@ -18,3 +18,7 @@ Status: baseline approved by the product owner for foundation on 2026-12-06; det
 | 012 | English first, localization-ready | Faster pilot; validate Marathi/Hindi demand before expansion |
 
 Revisit when pilot evidence, legal review, measured load or cost changes justify it. Unresolved: commercial model, provider verification criteria, exact service areas, legal retention, production vendor plan and payment eligibility.
+
+## ADR 013 — Authenticated profile provisioning (2026-12-07)
+
+After email confirmation, a user chooses customer or provider during onboarding. A database-controlled, idempotent function derives the user from `auth.uid()`, checks confirmation and permits only those two roles. It creates one profile and refuses a conflicting later role selection. An alternative of trusting signup metadata was rejected because users control that metadata. Admin promotion requires a separately controlled operator procedure; this milestone provides no public promotion path. Provider onboarding does not approve or verify a provider. Concurrent competing choices are resolved by the unique profile key; role changes require a separately designed process.

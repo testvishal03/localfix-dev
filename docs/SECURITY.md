@@ -23,3 +23,8 @@ Owner triages severity, restricts access/rotates keys, preserves redacted eviden
 
 ## Future payments
 Provider-hosted checkout; no card data; server amount from booking snapshot; verify signatures on raw webhook body, deduplicate event IDs, reconcile amount/currency/order and status; distinguish paid/refunded/failed; sandbox only until merchant/legal/support readiness approved.
+# Milestone 04 authentication notes
+
+Identity is verified with Supabase Auth on the server, then an active profile and exact role are checked. Signup metadata cannot assign roles; the database limits self-provisioning to customer or provider and denies role changes, while admin promotion requires a trusted operator. The profile update endpoint accepts only a display name, checks Origin, bounds the request and uses a scoped database function. Direct client table writes remain denied. Browser tests exercise unauthenticated, cross-role, suspended, forged-role and forged-cookie cases; this does not replace a full security assessment.
+
+SSR session cookies use SameSite=Lax and Secure on HTTPS. Supabase's browser SSR integration needs browser-readable auth cookies, so they are not HttpOnly; XSS prevention and a reviewed Content Security Policy are launch requirements. Authenticated password changes currently rely on the active confirmed session and do not require the old password or prove a recovery-specific session; review and configure Supabase's secure password-change/reauthentication controls before production. Confirm email confirmation, redirect allowlists, email delivery and abuse/rate controls in each hosted environment; local settings do not prove hosted settings. Admin MFA, audited operator provisioning and incident procedures remain launch prerequisites.

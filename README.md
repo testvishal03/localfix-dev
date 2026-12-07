@@ -4,6 +4,6 @@ Foundation for a local-services marketplace. See [master plan](LOCALFIX_MASTER_P
 
 Use Node.js 26 LTS and npm. Run `npm ci`, then `npm run dev` and open http://localhost:3000. The minimal health endpoint is `/api/health`. On Windows PowerShell where script execution blocks npm.ps1, use `npm.cmd` in place of `npm`.
 
-Run `npm run lint`, `npm run type-check`, `npm run test:unit`, and `npm run build`. To set up browser tests, run `npx playwright install chromium`, start `npm run dev -- --hostname 127.0.0.1` in a separate terminal, then run `npm run test:e2e`. Stop the server after the test. Browser installation requires network access. Integration tests and database setup belong to milestone 03 and are not present yet.
+Run `npm run lint`, `npm run type-check`, `npm run test:unit`, and `npm run build`. Local database and browser authentication tests require the isolated Supabase stack and local-only configuration; see the [testing guide](docs/TESTING.md#milestone-04-local-authentication-tests). Browser installation requires network access.
 
-`.env.example` contains placeholders; copy it to `.env.local` only when needed. Do not commit local environment values. No Supabase connection, database or authentication is implemented in this milestone. See [environment setup](docs/DEPLOYMENT.md#supabase-development-setup-planning-only).
+`.env.example` contains placeholders; copy it to `.env.local` for local configuration. Do not commit local environment values. Supabase SSR authentication and version-controlled database migrations are implemented locally; hosted setup is not verified. See [environment setup](docs/DEPLOYMENT.md#supabase-development-setup).

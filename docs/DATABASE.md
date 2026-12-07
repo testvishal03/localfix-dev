@@ -1,6 +1,6 @@
 # Database design
 
-PostgreSQL via Supabase. UUID PKs unless noted, timestamps timestamptz UTC, money bigint integer paise with INR currency, nonnegative checks. All mutable tables have created_at/updated_at where meaningful. FK deletes restrictive for financial/history records; account deletion uses reviewed anonymization/retention process. SQL migrations are implementation deliverables, not included here.
+PostgreSQL via Supabase. UUID PKs unless noted, timestamps timestamptz UTC, money bigint integer paise with INR currency, nonnegative checks. All mutable tables have created_at/updated_at where meaningful. FK deletes restrictive for financial/history records; account deletion uses reviewed anonymization/retention process. The initial migration is in `supabase/migrations`; its application and RLS test status are recorded in the roadmap.
 
 | Table | Key columns / relationships |
 |---|---|
@@ -45,3 +45,19 @@ Address belongs to request customer; invited provider is approved, active and se
 | Audit | none | none | authorized read |
 
 RLS enabled on all exposed tables, default deny. Public projections must not bypass underlying protections accidentally; explicitly test view/RPC security. Column restrictions via projection/RPC, not RLS alone. Revoke arbitrary status/role writes; expose narrow transactional functions. Test anon, two customers, two providers, suspended provider, admin and cross-owner FKs. Index category/area, invitation provider, request customer/status, quote request/status, booking participants/status, unread notifications. Future tables (businesses, payments, payment_events, conversations/messages, outbox) require new ADR and migration.
+
+## Milestone 03 implementation and restrictions
+
+`supabase/migrations/20261206000100_initial_schema.sql` defines the MVP tables, indexes, ownership foreign keys and RLS. Direct client table writes remain denied; the later authentication migration grants only narrowly controlled profile RPCs as described below. Private reads are limited to owner/participant policies, while unsupported admin, invitation and workflow access remains denied until its milestone. Booking reads omit the private address snapshot and public review reads omit customer identity. `public_provider_cards()` is a security-definer allowlist with explicit active/approved checks. The quote acceptance and booking transition skeletons are ungranted and always raise; they are not implemented transactions. No identity documents, real provider data, or live payment integration are present.
+
+The database alone does not yet implement booking state transitions, price recalculation, review completion eligibility, provider eligibility on invitation, admin provisioning, invitation redaction or exact-address access after confirmation. Do not grant write permissions or expose private data without the corresponding milestone's server-side authorization, transactional enforcement and permission/concurrency tests. Public `bio` and display name are intentional projection fields; further catalog/search fields require a separately reviewed projection.
+
+`supabase/tests/rls.test.sql` is a pgTAP suite with synthetic actors for RLS enablement, role escalation, public projection, private columns, cross-owner requests and addresses, and competing quote isolation. It is intended for an isolated local Supabase database only. Its presence does not establish that the tests have passed.
+
+### Verified local database evidence
+
+The approved isolated Supabase reset applied the migration and synthetic seed successfully. The local pgTAP suite passed 21 checks, including anonymous access, role escalation, cross-customer address and request isolation, competing-provider quote isolation, public projection filtering and private-column grants. Local database lint at error level found no schema errors. These results cover the implemented, deny-by-default foundation only; they do not verify deferred booking transactions, concurrency, authentication flows, admin functionality, or any remote environment.
+
+## Milestone 04 profile functions
+
+`20261207000100_auth_profiles.sql` adds `provision_own_profile` and `update_own_display_name`. Both derive the actor from `auth.uid()`, use a fixed empty search path and validate the confirmed account; only authenticated callers can execute them. Provisioning allows customer/provider only, is idempotent for the existing role, and rejects role changes. The name update checks active status and edits only the caller's name. Neither function grants verified provider privileges or direct table writes. The local suite now includes `auth_profiles.test.sql`; 35 pgTAP checks across both files passed. No remote migration was applied.

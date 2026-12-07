@@ -38,3 +38,9 @@ Example quote input: `{ "items":[{"label":"Tap replacement labour","quantity":1,
 
 ## Contract gaps for later milestones
 The table is a planning inventory, not an exhaustive implementable contract. Before the relevant milestone, specify address update/delete behavior, quote revision, published review reads and report submission, privacy requests, notification pagination, administrative queue reads, service catalog access, and each transition action. Define schemas, limits, authorization, conflict semantics and tests before implementation; do not assume unspecified endpoints exist. Exact address is withheld from providers until confirmation, remains available for completed bookings, and is revoked on decline or cancellation. Free-text request descriptions must warn customers not to include addresses or contact details; this reduces but cannot eliminate disclosure.
+
+## Implemented account contract
+
+`GET /api/v1/me` returns `data.displayName` and `data.role` for a confirmed, active user with a profile. `PATCH /api/v1/me` accepts only JSON `{ "displayName": "..." }`; the request must have an Origin exactly matching `APP_BASE_URL` and a content length of 1–4096 bytes. The server also bounds the actual streamed body. Invalid JSON returns 400, unavailable identity 401, invalid origin 403, excess or missing length 413, and invalid or extra fields 422. The result contains the updated display name. Responses carry request IDs and `Cache-Control: no-store`. Role and account status cannot be patched. Other listed endpoints remain planned.
+
+Registration, sign-in, recovery, password update and onboarding use validated server actions. `/auth/callback` exchanges an Auth code and accepts only the fixed recovery destination or onboarding; it does not accept arbitrary redirect URLs.

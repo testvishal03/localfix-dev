@@ -1,2 +1,2 @@
-import { AuthPreview } from "@/components/auth-preview";
-export default function SignUp() { return <AuthPreview mode="sign-up"/>; }
+import { AuthForm } from "@/components/auth-form";
+export default function SignUp() { return <AuthForm mode="sign-up"/>; }
