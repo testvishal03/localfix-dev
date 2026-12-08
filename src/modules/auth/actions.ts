@@ -18,6 +18,7 @@ export async function signIn(_state: AuthState, form: FormData): Promise<AuthSta
   const parsed = credentialsSchema.safeParse({ email: form.get("email"), password: form.get("password") });
   if (!parsed.success) return { message: "Enter a valid email and password." };
   const supabase = await createClient(); const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  if (error && (!error.status || error.status >= 500)) return { message: "The account service is temporarily unavailable. Please try again." };
   if (error) return { message: "Unable to sign in. Check your details and confirm your email." };
   redirect("/onboarding");
 }

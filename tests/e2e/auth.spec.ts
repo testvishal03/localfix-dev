@@ -6,7 +6,7 @@ import { expect, test, type Page, type APIRequestContext } from "@playwright/tes
 const localUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const localKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 function assertLocal() {
-  if (localUrl !== "http://127.0.0.1:54321" || !localKey || process.env.APP_BASE_URL !== "http://127.0.0.1:3000") throw new Error("Auth tests require the explicitly configured isolated local Supabase stack and local app");
+  if (localUrl !== "http://127.0.0.1:54321" || !localKey || !["http://127.0.0.1:3000", "http://127.0.0.1:3001"].includes(process.env.APP_BASE_URL ?? "")) throw new Error("Auth tests require the explicitly configured isolated local Supabase stack and local app");
 }
 async function followMail(page: Page, request: APIRequestContext, email: string, subject: RegExp) {
   let messageId = "";
@@ -51,12 +51,12 @@ test("confirmed customer journey, authorization, concurrency and recovery", asyn
   const profile = await page.request.get("/api/v1/me");
   expect(profile.status()).toBe(200);
   expect((await profile.json()).data.role).toBe("customer");
-  const updated = await page.request.patch("/api/v1/me", { headers: { Origin: "http://127.0.0.1:3000" }, data: { displayName: "Updated Customer" } });
+  const updated = await page.request.patch("/api/v1/me", { headers: { Origin: process.env.APP_BASE_URL! }, data: { displayName: "Updated Customer" } });
   expect(updated.status()).toBe(200);
   expect((await updated.json()).data.displayName).toBe("Updated Customer");
-  const invalid = await page.request.patch("/api/v1/me", { headers: { Origin: "http://127.0.0.1:3000" }, data: { displayName: "X", role: "admin" } });
+  const invalid = await page.request.patch("/api/v1/me", { headers: { Origin: process.env.APP_BASE_URL! }, data: { displayName: "X", role: "admin" } });
   expect(invalid.status()).toBe(422);
-  const tooLarge = await page.request.patch("/api/v1/me", { headers: { Origin: "http://127.0.0.1:3000" }, data: { displayName: "x".repeat(5000) } });
+  const tooLarge = await page.request.patch("/api/v1/me", { headers: { Origin: process.env.APP_BASE_URL! }, data: { displayName: "x".repeat(5000) } });
   expect(tooLarge.status()).toBe(413);
   const forgedOrigin = await page.request.patch("/api/v1/me", { headers: { Origin: "http://evil.invalid" }, data: { displayName: "X" } });
   expect(forgedOrigin.status()).toBe(403);
@@ -123,7 +123,7 @@ test("provider onboarding is unverified and role protected; forged session is re
   for (let i = 0; i < authCookies.length; i++) {
     const cookie = authCookies[i];
     const length = i === authCookies.length - 1 ? expiredCookie.length - offset : cookie.value.length;
-    await page.context().addCookies([{ name: cookie.name, value: expiredCookie.slice(offset, offset + length), url: "http://127.0.0.1:3000", sameSite: "Lax" }]);
+    await page.context().addCookies([{ name: cookie.name, value: expiredCookie.slice(offset, offset + length), url: process.env.APP_BASE_URL!, sameSite: "Lax" }]);
     offset += length;
   }
   await page.goto("/provider"); await expect(page).toHaveURL(/\/provider$/);
@@ -132,7 +132,7 @@ test("provider onboarding is unverified and role protected; forged session is re
   const refreshedSession = JSON.parse(Buffer.from(refreshed.slice(7), "base64url").toString("utf8"));
   expect(Boolean(refreshedSession.refresh_token && refreshedSession.refresh_token !== previousRefresh)).toBe(true);
   for (const cookie of authCookies) await page.context().clearCookies({ name: cookie.name });
-  await page.context().addCookies([{ name: authCookies[0].name, value: "forged", url: "http://127.0.0.1:3000" }]);
+  await page.context().addCookies([{ name: authCookies[0].name, value: "forged", url: process.env.APP_BASE_URL! }]);
   await page.goto("/provider"); await expect(page).toHaveURL(/\/sign-in/);
 });
 

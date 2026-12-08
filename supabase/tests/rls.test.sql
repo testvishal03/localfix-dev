@@ -9,11 +9,11 @@ select ok(not has_column_privilege('authenticated','public.bookings','address_sn
 select ok(not has_column_privilege('anon','public.reviews','customer_id','select'),'public reviews exclude customer identity');
 select ok(not has_function_privilege('authenticated','public.accept_quote_skeleton()','execute'),'unimplemented acceptance cannot be invoked');
 select ok(not has_function_privilege('authenticated','public.booking_transition_skeleton()','execute'),'unimplemented transitions cannot be invoked');
-insert into auth.users(id,email) values
- ('10000000-0000-4000-8000-000000000001','customer-a@example.test'),
- ('10000000-0000-4000-8000-000000000002','customer-b@example.test'),
- ('10000000-0000-4000-8000-000000000003','provider-a@example.test'),
- ('10000000-0000-4000-8000-000000000004','provider-b@example.test');
+insert into auth.users(id,email,email_confirmed_at) values
+ ('10000000-0000-4000-8000-000000000001','customer-a@example.test',now()),
+ ('10000000-0000-4000-8000-000000000002','customer-b@example.test',now()),
+ ('10000000-0000-4000-8000-000000000003','provider-a@example.test',now()),
+ ('10000000-0000-4000-8000-000000000004','provider-b@example.test',now());
 insert into public.profiles(id,role,display_name) values
  ('10000000-0000-4000-8000-000000000001','customer','Customer A'),
  ('10000000-0000-4000-8000-000000000002','customer','Customer B'),
