@@ -40,3 +40,6 @@ Milestone 06 replaces those directory examples with database-backed category bro
 Milestone 07 adds customer address management, request preview and submission, history, detail, open-request editing/cancellation, and provider invitation views. The form warns that descriptions are visible to invited providers and must not include contact details. Inputs use India time for scheduling. Review and submission do not implement quotes or bookings.
 
 Milestone 08 added provider quotation entry, revision, withdrawal and paginated history, plus customer comparison with expandable scope, itemized prices and exclusions. The database calculates totals and the UI labels validity and request status. Milestone 09 adds a separate customer review and confirmation step, then participant booking lists and details. A new booking is pending provider confirmation, and the address remains hidden from the provider at that stage. Scheduling uses India time. Screen-reader and full accessibility audits remain open.
+
+
+Booking details show chronological history and role-specific actions with confirmations, reasons where required, pending feedback and stale-state errors. Lists support status filtering and bounded pagination. Cancellation requires a new service request to rebook; disputes do not automatically resolve. Screen-reader and full accessibility audits remain open.

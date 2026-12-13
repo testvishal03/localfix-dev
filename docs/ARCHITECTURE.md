@@ -32,7 +32,10 @@ Milestone 06 uses the anonymous publishable-key client and bounded, allowlisted 
 
 Milestone 08 keeps quotation writes in database-controlled transactions. Submission, revision and withdrawal lock the request before quotation state, so they serialize with request edits and cancellation. The observed request revision prevents a provider from quoting stale requirements; the Milestone 07 rule disallowing request edits once any quotation exists remains in place. Participant-only keyset reads supply comparison and history. Acceptance was added in Milestone 09 below.
 
-Milestone 09 implements acceptance as one database transaction using the existing request-first protocol, actor-scoped idempotency and immutable booking snapshots. It never accepts client-supplied amounts and returns only participant-authorized views. The selected provider receives a pending booking without the private address; later state-dependent access follows the approved privacy rule. Booking lifecycle mutations remain fail-closed.
+Milestone 09 implements acceptance as one database transaction using the existing request-first protocol, actor-scoped idempotency and immutable booking snapshots. It never accepts client-supplied amounts and returns only participant-authorized views. The selected provider receives a pending booking without the private address; later state-dependent access follows the approved privacy rule. The legacy booking lifecycle skeleton remains fail-closed; scoped lifecycle mutations are described below.
 
 ## Evolution
 Keep modular monolith until measured bottlenecks justify extraction; introduce outbox worker only for asynchronous external delivery. Future business tenant model requires separate ADR and authorization tests. For payments use sandbox provider adapter and reconcile authoritative webhooks. Document version choices and verification links at foundation.
+
+
+Milestone 10 adds participant lifecycle mutations using request-first locking and a booking revision; see the transition matrix in DATABASE.md. The legacy transition skeleton remains ungranted. Support resolution and REST endpoints remain later work.

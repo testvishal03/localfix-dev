@@ -50,7 +50,7 @@ RLS enabled on all exposed tables, default deny. Public projections must not byp
 
 `supabase/migrations/20261206000100_initial_schema.sql` defines the MVP tables, indexes, ownership foreign keys and RLS. Direct client table writes remain denied; later milestones add narrowly controlled RPCs. Private reads are limited to owner/participant policies, while unsupported workflows remain denied until their milestone. Generic booking reads omit the private address snapshot and public review reads omit customer identity. `public_provider_cards()` is a security-definer allowlist with explicit active/approved checks. The legacy parameterless acceptance skeleton and the booking transition skeleton remain ungranted; Milestone 09 adds a separate parameterized acceptance transaction. No identity documents, real provider data, or live payment integration are present.
 
-Booking lifecycle transitions and review completion eligibility are not yet implemented. Acceptance recalculates the agreed total, and the participant booking projection conditionally permits the selected provider to see the address after confirmation; confirmation itself remains unavailable. Do not grant write permissions or expose private data without the corresponding milestone's server-side authorization, transactional enforcement and permission/concurrency tests. Public `bio` and display name are intentional projection fields; further catalog/search fields require a separately reviewed projection.
+Review completion eligibility remains a later milestone. Acceptance recalculates the agreed total, and the participant booking projection conditionally permits the selected provider to see the address after confirmation. Do not grant write permissions or expose private data without the corresponding milestone's server-side authorization, transactional enforcement and permission/concurrency tests. Public `bio` and display name are intentional projection fields; further catalog/search fields require a separately reviewed projection.
 
 `supabase/tests/rls.test.sql` is a pgTAP suite with synthetic actors for RLS enablement, role escalation, public projection, private columns, cross-owner requests and addresses, and competing quote isolation. It is intended for an isolated local Supabase database only. Its presence does not establish that the tests have passed.
 
@@ -83,3 +83,20 @@ The approved isolated Supabase reset applied the migration and synthetic seed su
 `20261208000600_atomic_booking_acceptance.sql` adds a narrowly granted owner-authorized acceptance function and participant booking reads; `20261208000700_acceptance_sql_fix.sql` disambiguates the request identifier, and `20261208000800_immutable_booking_terms.sql` prevents updates to the agreed terms and address snapshot. Direct client writes and direct selection of `address_snapshot` remain denied. Existing unique constraints enforce one booking and one accepted quotation per request.
 
 Acceptance takes an actor/key advisory transaction lock, locks the owned request, rechecks and locks the customer, then locks the selected provider profile and provider account, quotation and owned address. It revalidates eligibility, revision, expiry and the item sum after locks. It atomically inserts the booking and private address/price snapshots, updates quote and request states, closes competing submitted quotes, writes initial history/audit and stores the idempotency result. All failures roll back. Existing quote mutations lock request before provider and quote; administrator suspension locks provider before its user profile and does not lock requests. Provider address access is denied for `pending_confirmation`, `declined` and `cancelled`; it is conditionally allowed only for the selected active provider after confirmation through the approved subsequent states. Milestone 09 does not implement those transitions.
+
+
+## Milestone 10 booking lifecycle
+
+| Actor | Source | Action | Destination | Required reason |
+|---|---|---|---|---|
+| Selected provider | pending_confirmation | confirm | confirmed | No |
+| Selected provider | pending_confirmation | decline | declined | Yes |
+| Customer or selected provider | pending_confirmation, confirmed | cancel | cancelled | Yes |
+| Selected provider | confirmed | start | in_progress | No |
+| Selected provider | in_progress | work_done | work_done | No |
+| Customer | work_done | complete | completed | No |
+| Customer | in_progress, work_done | dispute | disputed | Yes |
+
+Reasons are trimmed and limited to 3?500 characters. Actors must have confirmed, active accounts; providers must also remain approved and active. Provider confirmation, decline, start and work-done require an active customer. A customer may cancel before work starts even when the provider is suspended. Suspended actors cannot read or mutate participant data. Opening a dispute does not implement support resolution. No automatic completion occurs. Cancellation or decline closes the booking; the request remains booked and the quote accepted, and rebooking requires a new request.
+
+The transaction takes an actor/idempotency-key advisory lock, then locks the request, customer account, provider profile and account, and booking, in that order. It checks an expected booking revision and writes the state, timestamped history, audit and actor-scoped idempotency record atomically. Replays with the same key and payload return the same booking; a different payload conflicts. The seven-day expiry is recorded but cleanup remains deferred. Booking snapshots stay immutable and ordinary client writes remain denied. The assigned active provider sees the structured address only in confirmed, in-progress, work-done, completed or disputed states; fresh reads after decline, cancellation or suspension withhold it. Previously delivered data cannot be recalled.

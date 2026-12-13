@@ -130,8 +130,9 @@ def run():
     print("PASS: acceptance and provider suspension serialize")
 
 
-try:
-    run()
-except Exception as exc:
-    print(f"FAIL: concurrency test failed ({getattr(exc, 'sqlstate', None) or type(exc).__name__})", file=sys.stderr)
-    raise SystemExit(1)
+if __name__ == "__main__":
+    try:
+        run()
+    except Exception as exc:
+        print(f"FAIL: concurrency test failed ({getattr(exc, 'sqlstate', None) or type(exc).__name__})", file=sys.stderr)
+        raise SystemExit(1)
