@@ -1,0 +1,3 @@
+import { z } from "zod";
+export const acceptanceSchema=z.object({key:z.uuid(),quoteId:z.uuid(),quoteVersion:z.number().int().min(1),requestRevision:z.number().int().min(0)}).strict();
+export type Booking={id:string;requestId:string;quotationId:string;status:string;totalMinor:number;currency:string;start:string;end:string;createdAt:string;address:{addressLine:string;locality:string;pincode:string}|null;terms:{quotationId:string;version:number;requestRevision:number;scope:string;exclusions:string;durationMinutes:number;items:{label:string;quantity:number;unitMinor:number;lineTotalMinor:number}[]}};

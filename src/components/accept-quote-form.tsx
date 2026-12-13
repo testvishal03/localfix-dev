@@ -1,0 +1,4 @@
+"use client";
+import { useActionState } from "react";
+import { acceptQuote } from "@/modules/bookings/actions";
+export function AcceptQuoteForm({quoteId,version,revision,keyValue}:{quoteId:string;version:number;revision:number;keyValue:string}){const [state,action,pending]=useActionState(acceptQuote,{});return <form action={action}><input type="hidden" name="key" value={keyValue}/><input type="hidden" name="quoteId" value={quoteId}/><input type="hidden" name="quoteVersion" value={version}/><input type="hidden" name="requestRevision" value={revision}/><p><label><input type="checkbox" name="confirm" value="yes" required/> I reviewed the quotation and want to request this booking.</label></p><p role="alert" aria-live="polite">{state.message}</p><button className="button button-primary" disabled={pending}>{pending?"Submitting...":"Confirm booking request"}</button></form>;}

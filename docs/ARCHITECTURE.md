@@ -30,5 +30,9 @@ Search normalized pincode/locality/category using indexes and pagination; provid
 
 Milestone 06 uses the anonymous publishable-key client and bounded, allowlisted database RPCs built on `public_provider_cards()`. Filtering and deterministic keyset pagination run in PostgreSQL; public pages and APIs use uncached requests, with the visibility guarantee and browser-history limitation specified in the API contract. Keyword and locality substring search may require scans; assess indexes and staging load before scaling.
 
+Milestone 08 keeps quotation writes in database-controlled transactions. Submission, revision and withdrawal lock the request before quotation state, so they serialize with request edits and cancellation. The observed request revision prevents a provider from quoting stale requirements; the Milestone 07 rule disallowing request edits once any quotation exists remains in place. Participant-only keyset reads supply comparison and history. Acceptance was added in Milestone 09 below.
+
+Milestone 09 implements acceptance as one database transaction using the existing request-first protocol, actor-scoped idempotency and immutable booking snapshots. It never accepts client-supplied amounts and returns only participant-authorized views. The selected provider receives a pending booking without the private address; later state-dependent access follows the approved privacy rule. Booking lifecycle mutations remain fail-closed.
+
 ## Evolution
 Keep modular monolith until measured bottlenecks justify extraction; introduce outbox worker only for asynchronous external delivery. Future business tenant model requires separate ADR and authorization tests. For payments use sandbox provider adapter and reconcile authoritative webhooks. Document version choices and verification links at foundation.
