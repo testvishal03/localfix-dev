@@ -47,3 +47,13 @@ Acceptance uses an actor/key advisory lock followed by the request row, active c
 ## ADR 019 ? Booking lifecycle boundary
 
 Participant actions follow the transition matrix in DATABASE.md. The customer may cancel before work starts even when the provider is suspended; a suspended provider cannot act. Customer dispute initiation changes booking status without implementing support resolution. Cancellation does not reopen the request or quote. Idempotency cleanup remains deferred.
+
+
+## ADR 020 ? Multi-city discovery and customer quotations
+
+The owner approved multi-city search. Provider service areas may contain a city; city matching is case-insensitive exact matching, and city, locality and PIN filters must match the same area. Legacy areas have an unknown city, not an assumed Pune value. Customers no longer enter a budget in the request creation interface; professionals provide itemized quotations. Existing budget data and the legacy database RPC remain available for compatibility. Request matching continues to use service plus the address PIN code and is revalidated transactionally. Approved-profile area editing and re-review remain an outstanding prerequisite for updating existing approved profiles.
+
+
+## ADR 021 ? Reviewed corrections for approved service-area cities
+
+An approved active professional can request a city correction for an existing area without changing that area or hiding their current profile and bookings. An active administrator reviews the request; approval atomically updates the city and rejection preserves the old value. One pending request per area is permitted, stale and duplicate decisions fail, and submission and review are audited. This does not authorize changes to the PIN, locality, service or other approved profile details.

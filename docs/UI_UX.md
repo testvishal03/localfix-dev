@@ -1,6 +1,6 @@
 # UI and UX specification
 
-Brand: LocalFix — Find local experts. Get problems fixed. Proposed visual direction: light neutral surfaces, emerald green primary, amber warning, red destructive; verify contrast rather than assume palette accessible. Use system font or properly licensed font, 8px spacing rhythm, visible focus, semantic controls, minimum 44px touch targets where practical. Mobile-first, desktop dashboard navigation, no horizontal overflow at 360px.
+Brand: LocalFix — Find local experts. Get problems fixed. Current visual direction: blue-teal primary, warm neutral surfaces, amber warning and red destructive; verify contrast rather than assume palette accessible. Use system font or properly licensed font, 8px spacing rhythm, visible focus, semantic controls, minimum 44px touch targets where practical. Mobile-first, desktop dashboard navigation, no horizontal overflow at 360px.
 
 ## Routes and screens
 | Route | Screen / behavior |
@@ -43,3 +43,23 @@ Milestone 08 added provider quotation entry, revision, withdrawal and paginated 
 
 
 Booking details show chronological history and role-specific actions with confirmations, reasons where required, pending feedback and stale-state errors. Lists support status filtering and bounded pagination. Cancellation requires a new service request to rebook; disputes do not automatically resolve. Screen-reader and full accessibility audits remain open.
+
+
+## Role-focused UI refresh
+
+The public home page offers service and locality search and explains the request, quote and booking flow. A shared role-specific workspace shell provides customer navigation for discovery, requests, bookings and addresses; professional navigation for profile, invited requests, quotations and bookings; and administrator navigation for the existing provider review queue. The administrator interface does not yet provide an all-customer directory. Existing role guards and database permissions remain authoritative. Blue-teal and warm neutral tokens replace the earlier emerald direction at the owner's request; light and dark themes remain available. Marketplace layout references include [Thumbtack](https://www.thumbtack.com/) and [Taskrabbit](https://www.taskrabbit.com/how-it-works); their claims and features are not imported into LocalFix.
+
+
+Customers can search by city, locality and PIN; the directory prompts for search criteria instead of displaying an unfiltered initial list. New request creation asks for no price: professionals return quotations. Professional matches are fetched for the selected service and address PIN, and selections are cleared when either changes. A previously selected profile is included only if its public service and PIN details match. Approved professionals can request a city correction for an existing service area; an administrator must review it before the public city changes. Other changes to approved profiles remain unavailable.
+
+
+Professional matching cards show area, availability, experience and indicative price, with the profile opening in a new tab. The request form describes the steps and avoids asking customers to set a price. Professionals enter indicative prices in rupees. The header displays an account menu for a confirmed active session.
+
+
+Professional onboarding now begins at `/join/professionals`, explains confirmation and manual review, and groups profile fields with progress guidance. Service areas have separate PIN, locality and city fields; optional working days and hours supplement the existing availability description. Existing free-text schedules are preserved. Review status and correction instructions remain visible. Confirmation links can be requested again at `/resend-confirmation`; the response does not reveal account state.
+
+
+When the configured public Supabase URL is loopback, the signup and confirmation-resend screens explain that local Auth mail is captured in Mailpit at `http://127.0.0.1:54324/`. The notice is not displayed for hosted projects.
+
+
+Request creation, request editing and professional quotation forms retain entered values after server validation errors, allowing the user to correct and retry. Existing confirmation, ownership, approval and booking rules continue to apply.

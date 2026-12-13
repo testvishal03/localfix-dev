@@ -5,8 +5,8 @@ import { z } from "zod";
 import { getIdentity } from "@/modules/auth/session";
 import { localDateTimeToIso } from "@/modules/requests/schema";
 import { parseItems,quoteSchema } from "./schema";
-type State={message?:string};
-export async function submitQuote(_state:State,data:FormData):Promise<State>{
+type State={message?:string;formVersion?:number};
+async function submitQuoteImpl(data:FormData):Promise<State>{
  const identity=await getIdentity();if(identity?.profile?.role!=="provider"||identity.profile.account_status!=="active")return {message:"Access unavailable."};
  const duration=String(data.get("duration")??"");const revision=String(data.get("requestRevision")??"");
  const value={key:data.get("key"),request:data.get("request"),requestRevision:/^\d{1,9}$/.test(revision)?Number(revision):NaN,previous:data.get("previous")||null,items:parseItems(String(data.get("items")??"")),scope:data.get("scope"),duration:/^\d{1,6}$/.test(duration)?Number(duration):NaN,exclusions:data.get("exclusions")??"",start:localDateTimeToIso(data.get("start")),end:localDateTimeToIso(data.get("end")),expires:localDateTimeToIso(data.get("expires"))};
@@ -15,6 +15,7 @@ export async function submitQuote(_state:State,data:FormData):Promise<State>{
  if(error)return {message:"Quotation could not be submitted. Check dates and eligibility, then refresh if the request or quote has changed."};
  revalidatePath("/provider/quotes");revalidatePath(`/provider/requests/${q.request}`);redirect("/provider/quotes?notice=submitted");
 }
+export async function submitQuote(previous:State,data:FormData):Promise<State>{const result=await submitQuoteImpl(data);return {...result,formVersion:(previous.formVersion??0)+1};}
 export async function withdrawQuote(_state:State,data:FormData):Promise<State>{
  const identity=await getIdentity();if(identity?.profile?.role!=="provider"||identity.profile.account_status!=="active")return {message:"Access unavailable."};
  const id=z.uuid().safeParse(data.get("id"));const version=String(data.get("version")??"");if(!id.success||!/^\d{1,9}$/.test(version))return {message:"Invalid quotation."};

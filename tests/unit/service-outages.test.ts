@@ -13,7 +13,8 @@ describe("service outage handling", () => {
   it("keeps the home page available when the catalog fails", async () => {
     mocks.catalog.mockRejectedValue(new Error("internal catalog details"));
     const html = renderToStaticMarkup(await Home());
-    expect(html).toContain("Good people.");
+    expect(html).toContain("Find the right help");
+    expect(html).toContain("Find professionals");
     expect(html).toContain("Services are temporarily unavailable");
     expect(html).not.toContain("internal catalog details");
   });

@@ -41,3 +41,12 @@ Acceptance verifies the active owner and selected provider and rechecks request,
 
 
 Lifecycle changes enforce verified actor role and eligibility, request ownership and provider assignment in the database. Fresh address reads are withheld after decline, cancellation or provider suspension. Status, history, audit and idempotency commit or roll back together. Free-text reasons may contain personal data; minimize entry and assess retention and access controls before pilot.
+
+
+City search uses the same approved-provider public projection and does not broaden table grants. City is provider-declared and not verified geographic data; request eligibility continues to be checked using service and address PIN inside the database. Existing privacy, free-text and launch concerns remain open.
+
+
+City corrections use scoped security-definer functions and a table with RLS enabled and no client table grants. Provider ownership and active approval are checked on submission; administrator status and provider eligibility are checked during a locked decision. Conflicting decisions and stale area values fail. City changes do not alter PIN, locality or service eligibility.
+
+
+Confirmation resend uses the Supabase Auth signup resend API, a fixed application callback and an account-neutral response for success and ordinary client errors, including rate limits. It does not alter account role or provider approval. Hosted email delivery, redirect configuration, rate limits and other previously recorded launch controls remain unverified.

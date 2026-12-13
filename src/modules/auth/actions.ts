@@ -14,6 +14,12 @@ export async function signUp(_state: AuthState, form: FormData): Promise<AuthSta
   if (data?.session) await supabase.auth.signOut({ scope: "local" });
   return { success: true, message: "If this address can be registered, check your email for a confirmation link." };
 }
+export async function resendConfirmation(_state: AuthState, form: FormData): Promise<AuthState> {
+  const parsed=emailSchema.safeParse({email:form.get("email")}); if(!parsed.success)return {message:"Enter a valid email address."};
+  const supabase=await createClient(); const {error}=await supabase.auth.resend({type:"signup",email:parsed.data.email,options:{emailRedirectTo:`${getAppBaseUrl()}/auth/callback`}});
+  if(error&&(!error.status||error.status>=500))return {message:"Account service is temporarily unavailable. Please try again."};
+  return {success:true,message:"If this address needs confirmation, check your email for a new link. Use the same browser to open it."};
+}
 export async function signIn(_state: AuthState, form: FormData): Promise<AuthState> {
   const parsed = credentialsSchema.safeParse({ email: form.get("email"), password: form.get("password") });
   if (!parsed.success) return { message: "Enter a valid email and password." };

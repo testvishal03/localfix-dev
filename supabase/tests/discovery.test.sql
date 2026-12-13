@@ -7,12 +7,17 @@ update public.profiles set display_name='SyntheticDiscovery 13' where id=md5('di
 insert into public.provider_profiles(id,user_id,bio,experience_years,verification_status,active,availability) select md5('discovery-provider-'||i)::uuid,md5('discovery-user-'||i)::uuid,'Public synthetic biography',i,case when i=1 then 'draft' when i=2 then 'rejected' when i=3 then 'suspended' else 'approved' end,i>3,'Weekdays' from generate_series(1,16) i;
 insert into public.provider_services(provider_id,service_id,indicative_price_minor) select md5('discovery-provider-'||i)::uuid,case when i=16 then '00000000-0000-4000-8000-000000000012'::uuid else '00000000-0000-4000-8000-000000000011'::uuid end,i*10000 from generate_series(1,16) i;
 insert into public.provider_areas(provider_id,pincode,locality) select md5('discovery-provider-'||i)::uuid,case when i=16 then '411002' else '411001' end,case when i=16 then 'Synthetic West' else 'Synthetic East' end from generate_series(1,16) i;
+update public.provider_areas set city=case when provider_id=md5('discovery-provider-16')::uuid then 'Mumbai' else 'Pune' end where provider_id in (select md5('discovery-provider-'||i)::uuid from generate_series(1,16) i);
 set local role anon;
 select is(jsonb_array_length(public.search_public_providers(p_keyword=>'SyntheticDiscovery ')),13,'page returns limit plus one for cursor');
 select is(jsonb_array_length(public.search_public_providers(p_keyword=>'SyntheticDiscovery ',p_category=>'plumbing')),1,'category filters matching offerings');
 select is(jsonb_array_length(public.search_public_providers(p_keyword=>'SyntheticDiscovery ',p_service=>'plumbing-repair')),1,'service filter matches');
 select is(jsonb_array_length(public.search_public_providers(p_keyword=>'SyntheticDiscovery ',p_locality=>'West')),1,'locality filter matches');
 select is(jsonb_array_length(public.search_public_providers(p_keyword=>'SyntheticDiscovery ',p_pincode=>'411002')),1,'PIN filter matches');
+select is(jsonb_array_length(public.search_public_providers_by_city(p_keyword=>'SyntheticDiscovery ',p_city=>'mumbai',p_locality=>'West')),1,'city and area match on the same service area');
+select is(jsonb_array_length(public.search_public_providers_by_city(p_keyword=>'SyntheticDiscovery ',p_city=>'Mumbai',p_locality=>'East')),0,'city and locality cannot match different areas');
+select is(jsonb_array_length(public.search_public_providers_by_city(p_keyword=>'SyntheticDiscovery ',p_city=>'Unknown')),0,'other city yields no results');
+select throws_ok($$select public.search_public_providers_by_city(p_city=>repeat('x',101))$$,'22023',null,'city length bounded');
 select is(jsonb_array_length(public.search_public_providers(p_keyword=>'SyntheticDiscovery ',p_min_price=>150000)),2,'minimum indicative price filters');
 select is(jsonb_array_length(public.search_public_providers(p_keyword=>'SyntheticDiscovery ',p_max_price=>40000)),1,'maximum indicative price filters');
 select is(public.search_public_providers(p_keyword=>'SyntheticDiscovery ',p_sort=>'price')->0->>'name','SyntheticDiscovery 04','price sort is ascending');

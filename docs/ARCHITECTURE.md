@@ -39,3 +39,9 @@ Keep modular monolith until measured bottlenecks justify extraction; introduce o
 
 
 Milestone 10 adds participant lifecycle mutations using request-first locking and a booking revision; see the transition matrix in DATABASE.md. The legacy transition skeleton remains ungranted. Support resolution and REST endpoints remain later work.
+
+
+City filtering runs in PostgreSQL against a provider service area; an unknown city remains unknown. The customer request UI searches by service and address PIN through the existing public endpoint and resets stale selections. No external maps or geocoding service is used.
+
+
+Reviewed city corrections are stored separately from the public provider area until an administrator approves them. Provider profile and area locks serialize submission, decisions and suspension; status and audit records are transactional. This does not implement other approved-profile edits.

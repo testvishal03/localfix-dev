@@ -96,3 +96,43 @@ Final validation: `npm.cmd run lint`, `npm.cmd run type-check`, `npm.cmd run tes
 Participant lifecycle transitions, customer dispute initiation, status-filtered lists, action confirmations and chronological history are implemented. Booking terms remain immutable; cancelled and declined bookings do not reopen the request or quotation. Two version-controlled migrations were applied to the isolated local stack without reset. The matrix and suspension and address-disclosure rules are in DATABASE.md; support resolution and REST endpoints remain deferred.
 
 Final validation: `npm.cmd run lint`, `npm.cmd run type-check`, `npm.cmd run test:unit` (23 tests), `npm.cmd run build`, `npx.cmd --yes supabase@3.5.0 test db --local` (244 checks in eight files), `npx.cmd --yes supabase@3.5.0 db lint --local --level error --fail-on error`, and `npm.cmd run test:e2e` (16 Chromium tests) passed. `python tests/integration/booking_concurrency.py` passed the eight existing acceptance races and `python tests/integration/booking_lifecycle_concurrency.py` passed six lifecycle races using separate PostgreSQL sessions. Synthetic local records remain. No local reset, remote change, deployment or commit. Existing security, privacy, accessibility and seven-day idempotency-cleanup findings remain open. Milestone 11 has not started.
+
+
+## Owner-requested UI refresh
+
+A role-focused visual refresh follows Milestone 10 without starting Milestone 11. It adds home-page service and locality search and distinct customer, professional and administrator workspace navigation. The existing administrator provider review queue remains the extent of implemented administrative data access; a customer directory requires a separately authorized design. See UI_UX.md for the direction and outstanding accessibility work.
+
+Validation for the UI refresh: `npm.cmd run lint`, `npm.cmd run type-check`, `npm.cmd run test:unit` (23 tests), `npm.cmd run build`, and `npm.cmd run test:e2e` (17 Chromium tests) passed. Signed-in role navigation was checked at 360, 768 and 1440px; the home search, keyboard navigation, theme control, existing booking and authorization journeys were exercised. The first browser run exposed mobile overflow, which was fixed before the final run. A desktop home screenshot was visually inspected. Full screen-reader and accessibility audits remain open.
+
+
+## Owner-requested request and multi-city discovery improvement
+
+The customer request form no longer requests an estimated budget and only offers professional matches after a service and address PIN are chosen; changed selections clear previous matches. City search and professional city entry were added, with legacy unknown cities left unset and the approved-profile editing limitation documented in UI_UX.md. Administrators can see the declared city in provider review. Local migrations `20261213000300_discovery_cities.sql` and `20261213000400_admin_area_city.sql` were applied without a reset. No remote changes.
+
+Validation: `npm.cmd run lint`, `npm.cmd run type-check`, `npm.cmd run test:unit` (23 tests), `npm.cmd run build`, `npx.cmd --yes supabase@3.5.0 test db --local` (248 checks) and database lint passed. The full `npm.cmd run test:e2e` suite passed 17 tests before the final admin city-display addition; `npm.cmd run test:e2e -- tests/e2e/provider-review.spec.ts` passed against the final build. A prior browser run timed out on the unfiltered synthetic-heavy admin queue; the final test used the existing name filter. Existing approved areas need a reviewed city update workflow before they can appear in city-specific results.
+
+
+## Owner-requested usability improvements
+
+Implemented reviewed city corrections for already-approved professionals, a session-aware account menu, rupee-based provider starting-price entry, request-step guidance and richer matching cards. City corrections leave the approved listing and bookings in place until administrator approval. Other approved profile changes and Milestone 11 remain outstanding. Local migrations `20261213000500_reviewed_city_changes.sql` and `20261213000600_city_review_fix.sql` were applied without a reset; the follow-up corrects an ambiguous SQL identifier found by the first pgTAP run. No remote changes.
+
+Validation: `npm.cmd run lint`, `npm.cmd run type-check`, `npm.cmd run test:unit` (23 tests), `npm.cmd run build`, `npx.cmd --yes supabase@3.5.0 test db --local` (263 checks), database lint, and `npm.cmd run test:e2e` (17 Chromium tests) passed. `python tests/integration/city_change_concurrency.py` passed a conflicting two-session administrator-decision test against local Supabase. Synthetic local fixtures remain. Screen-reader audit and prior launch-security findings remain open.
+
+
+## Owner-requested professional onboarding improvements
+
+Added a professional introduction page, profile-section guidance and progress feedback, structured service-area inputs, optional working-day/time controls, section validation and clearer review states. Existing availability text remains readable and editable. Confirmation emails can be requested again through a fixed-callback, account-neutral server action; manual administrator approval remains required. The form retains values and selections after validation errors. No database migrations, remote configuration, deployment or commit.
+
+Validation: `npm.cmd run lint`, `npm.cmd run type-check`, `npm.cmd run test:unit` (28 tests), `npm.cmd run build` and `npm.cmd run test:e2e` (19 Chromium tests) passed. The browser suite exercises a synthetic local confirmation resend through Mailpit, temporarily adjusting only that synthetic account's local resend cooldown, plus professional signup, invalid schedule correction and administrator review. Early browser runs found ambiguous locators and a form-reset bug; these were fixed before the final run. Hosted Auth delivery, callback configuration, abuse controls and full accessibility review remain open.
+
+
+## Local confirmation email guidance
+
+Added a local-only Mailpit notice to signup and confirmation-resend screens after a user reported not receiving email. The configured `.env.local` pointed to local Supabase and the local inbox responded successfully; no mailbox contents or credentials were inspected. `npm.cmd run lint`, `npm.cmd run type-check`, and `npm.cmd run test:unit` passed (30 tests, including local-versus-hosted notice coverage). No hosted configuration was changed.
+
+
+## Owner-requested three-role flow review
+
+Reviewed the customer, professional and administrator journeys without modifying the owner's accounts. Corrected display punctuation and an outdated preview label, clarified that request search shows approved professionals, and preserved request, request-edit and quotation input after server validation errors. No business workflow or authorization feature was removed. A new synthetic browser test completes signup, administrator approval, request, quotation, booking and completion across all three roles; it leaves synthetic local records.
+
+Validation: `npm.cmd run lint`, `npm.cmd run type-check`, `npm.cmd run test:unit` (30 tests), and `npm.cmd run build` passed. `npm.cmd run test:e2e` passed 20 Chromium tests including the complete three-role journey and invalid-input retry tests; a final copy-only search-message clarification was built afterward, and `npx.cmd playwright test tests/e2e/requests.spec.ts` passed against that final build. The first integrated journey run exposed a test timing race; waiting for the completed provider status resolved it. No database reset, remote infrastructure change, deployment or commit. Existing launch and accessibility findings remain open; Milestone 11 has not started.

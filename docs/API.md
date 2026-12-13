@@ -77,3 +77,12 @@ Acceptance creates a `pending_confirmation` booking with immutable quote/item, a
 
 
 Milestone 10 uses the authenticated Next.js `transitionBooking` server action and `transition_booking` database function with booking ID, expected revision, action, optional reason and actor-scoped idempotency key. Participant history is returned by `booking_lifecycle_details`; database-filtered, keyset-paginated lists use `read_filtered_bookings`. Planned REST booking lifecycle endpoints remain deferred.
+
+
+The public `/api/v1/providers` accepts an optional `city` filter (up to 100 characters), matched case-insensitively against the declared city on the same provider area as locality and PIN. City search omits areas without a recorded city. Results remain bounded, no-store and projected from approved active providers. The request server action submits a null budget for newly created requests; existing RPC contracts retain optional budget support.
+
+
+City corrections use the authenticated `submitCity` and `reviewCity` server actions backed by scoped `submit_city_change`, `read_city_changes` and `review_city_change` functions. Submission is restricted to the active approved professional and an existing own area. Only an active administrator can approve or reject; the decision compares the original city under locks and writes an audit entry atomically. No REST city-review endpoints are implemented.
+
+
+The confirmation-resend screen invokes a validated server action using Supabase Auth signup resend and the fixed `/auth/callback` URL. It returns a generic message without exposing account existence; it is not a new REST endpoint. Professional profile availability remains a bounded text field; structured day/time input is serialized into that field and older free-text values remain supported.

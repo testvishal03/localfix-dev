@@ -43,3 +43,6 @@ Booking pgTAP tests cover acceptance, authorization, exact snapshots, state-depe
 
 
 The booking lifecycle suite adds pgTAP transition and rollback checks and `tests/integration/booking_lifecycle_concurrency.py` for real two-session races. It requires the same private local-only database URL as the acceptance concurrency suite and leaves synthetic fixtures in the isolated local stack.
+
+
+`tests/e2e/complete-journey.spec.ts` runs a single synthetic local customer, professional and administrator journey from professional signup and manual approval through a request, quotation, booking, provider confirmation and customer completion. It requires the same local-only browser test configuration and uses the local database operator solely to provision the synthetic administrator. Synthetic test records remain in the isolated local stack. Request and quotation browser tests also exercise preserving input after validation errors.

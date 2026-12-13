@@ -48,6 +48,8 @@ test("confirmed customer journey, authorization, concurrency and recovery", asyn
   await page.getByLabel("Account type").selectOption("customer");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL(/\/customer$/);
+  for (const width of [360, 768, 1440]) { await page.setViewportSize({ width, height: 900 }); await expect(page.getByRole("navigation", { name: "Your home navigation" })).toBeVisible(); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true); }
+  await page.setViewportSize({ width: 1280, height: 900 });
   const profile = await page.request.get("/api/v1/me");
   expect(profile.status()).toBe(200);
   expect((await profile.json()).data.role).toBe("customer");
@@ -68,7 +70,7 @@ test("confirmed customer journey, authorization, concurrency and recovery", asyn
   expect(results.every(result => !result.error && result.data === "customer")).toBe(true);
   const escalation = await client.rpc("provision_own_profile", { requested_role: "admin", requested_name: "Bad" }); expect(escalation.error).not.toBeNull();
   await client.auth.signOut({ scope: "local" });
-  await page.goto("/customer"); await page.getByRole("button", { name: "Sign out" }).click();
+  await page.goto("/customer"); await page.getByLabel("Account menu").click(); await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/sign-in/);
   await page.goto("/customer"); await expect(page).toHaveURL(/\/sign-in/);
   expect((await page.request.get("/api/v1/me")).status()).toBe(401);
@@ -83,7 +85,7 @@ test("confirmed customer journey, authorization, concurrency and recovery", asyn
   await page.getByLabel("Password").fill("Synthetic-test-New-Password-927");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/customer$/);
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByLabel("Account menu").click(); await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/sign-in/);
   await page.goto("/sign-up");
   await page.getByLabel("Email address").fill(email);
@@ -108,6 +110,8 @@ test("provider onboarding is unverified and role protected; forged session is re
   await page.getByLabel("Account type").selectOption("provider");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL(/\/provider$/);
+  for (const width of [360, 768, 1440]) { await page.setViewportSize({ width, height: 900 }); await expect(page.getByRole("navigation", { name: "Your business navigation" })).toBeVisible(); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true); }
+  await page.setViewportSize({ width: 1280, height: 900 });
   expect((await (await page.request.get("/api/v1/me")).json()).data.role).toBe("provider");
   await page.goto("/customer"); await expect(page).toHaveURL(/\/access-denied$/);
   await page.goto("/admin"); await expect(page).toHaveURL(/\/access-denied$/);
@@ -157,6 +161,8 @@ test("operator-provisioned admin is authorized and suspended accounts are denied
   const sql = (statement: string) => execFileSync("docker", ["exec", "supabase_db_LocalFix", "psql", "-U", "postgres", "-d", "postgres", "-v", "ON_ERROR_STOP=1", "-c", statement], { stdio: "ignore" });
   sql(`update public.profiles set role='admin' where id='${id}'`);
   await page.goto("/admin"); await expect(page).toHaveURL(/\/admin$/);
+  for (const width of [360, 768, 1440]) { await page.setViewportSize({ width, height: 900 }); await expect(page.getByRole("navigation", { name: "Administration navigation" })).toBeVisible(); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true); }
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/customer"); await expect(page).toHaveURL(/\/access-denied$/);
   sql(`update public.profiles set account_status='suspended' where id='${id}'`);
   await page.goto("/admin"); await expect(page).toHaveURL(/\/access-denied$/);
@@ -197,4 +203,20 @@ test("concurrent customer and provider onboarding chooses exactly one role", asy
   expect(profile.error).toBeNull(); expect(profile.data?.role).toBe(successes[0].data);
   expect(["customer", "provider"]).toContain(profile.data?.role);
   await client.auth.signOut({ scope: "local" });
+});
+
+
+test("confirmation resend gives a generic response",async({page})=>{
+  assertLocal(); await page.goto("/resend-confirmation"); await page.getByLabel("Email address").fill(`missing-${randomUUID()}@example.test`); await page.getByRole("button",{name:"Send confirmation link"}).click(); await expect(page.getByRole("status")).toContainText("If this address needs confirmation");
+});
+
+
+test("a resent local confirmation link completes sign-up in the same browser",async({page,request})=>{
+  assertLocal();const email=`localfix-${randomUUID()}@example.com`;await page.goto("/sign-up");await page.getByLabel("Email address").fill(email);await page.getByLabel("Password").fill("Synthetic-resend-Password-482");await page.getByRole("button",{name:"Create account"}).click();await expect(page.getByRole("status")).toContainText("check your email");
+  await expect.poll(async()=>{const r=await request.get(`http://127.0.0.1:54324/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`);return (await r.json()).messages?.length??0},{timeout:30000}).toBeGreaterThanOrEqual(1);
+  if(!/^localfix-[0-9a-f-]{36}@example\.com$/.test(email))throw new Error("Invalid synthetic email");
+  execFileSync("docker",["exec","supabase_db_LocalFix","psql","-U","postgres","-d","postgres","-v","ON_ERROR_STOP=1","-c",`update auth.users set confirmation_sent_at=now()-interval '5 minutes' where email='${email}'`],{stdio:"ignore"});
+  await page.goto("/resend-confirmation");await page.getByLabel("Email address").fill(email);await page.getByRole("button",{name:"Send confirmation link"}).click();await expect(page.getByRole("status")).toContainText("If this address needs confirmation");
+  await expect.poll(async()=>{const r=await request.get(`http://127.0.0.1:54324/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`);return (await r.json()).messages?.length??0},{timeout:30000}).toBeGreaterThanOrEqual(2);
+  await followMail(page,request,email,/confirm/i);await expect(page).toHaveURL(/\/onboarding$/,{timeout:30000});
 });

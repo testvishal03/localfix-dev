@@ -47,3 +47,13 @@ test("keyboard navigation, mobile menu and theme control work", async ({ page })
   await page.getByRole("button", { name: "Switch to light theme" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
+
+
+test("home search carries the customer?s service and locality to discovery", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("What do you need help with?").fill("repair");
+  await page.getByLabel("Your locality").fill("Kothrud");
+  await page.getByRole("button", { name: "Find professionals" }).click();
+  await expect(page).toHaveURL(/q=repair/);
+  await expect(page.getByLabel("Locality")).toHaveValue("Kothrud");
+});
